@@ -2,7 +2,7 @@
 
 Motor modular en Python para cargar, validar y simular **Autómatas Finitos Deterministas (DFA)**, **Autómatas de Pila (PDA)** y **Redes de Petri (DES)** a partir de especificaciones declarativas en **YAML**.
 
-Desarrollado como proyecto académico alineado con los formalismos de Teoría de la Computación y Sistemas de Eventos Discretos (Sesiones 11 y 12).
+Desarrollado como proyecto académico alineado con los formalismos de Teoría de la Computación y Sistemas de Eventos Discretos
 
 ---
 
