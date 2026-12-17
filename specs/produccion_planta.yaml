@@ -1,0 +1,89 @@
+tipo: petri
+proceso: Produccion_Con_Reservas_Y_Calidad
+version: "1.0"
+descripcion: Fabricacion con disponibilidad de materia prima, maquina compartida, control de calidad y retrabajo.
+
+lugares:
+  - id: p_orden_liberada
+    nombre: Orden de produccion liberada
+    tipo: proceso
+    tokens_iniciales: 1
+  - id: p_materia_prima
+    nombre: Materia prima disponible
+    tipo: recurso
+    tokens_iniciales: 1
+  - id: p_maquina_libre
+    nombre: Maquina o celda disponible
+    tipo: recurso
+    tokens_iniciales: 1
+  - id: p_en_inspeccion
+    nombre: Pieza o lote en control de calidad
+    tipo: proceso
+    tokens_iniciales: 0
+  - id: p_retrabajo
+    nombre: Lote en retrabajo por defecto
+    tipo: proceso
+    tokens_iniciales: 0
+  - id: p_almacen_pt
+    nombre: Producto terminado en almacen
+    tipo: sumidero
+    tokens_iniciales: 0
+
+transiciones:
+  - id: t_iniciar_fabricacion
+    nombre: Iniciar fabricacion con recursos
+    trigger: INICIAR_FABRICACION
+    duracion_nominal: 25
+  - id: t_aprobar_calidad
+    nombre: Aprobar control de calidad
+    trigger: CALIDAD_OK
+    duracion_nominal: 5
+  - id: t_rechazar_calidad
+    nombre: Rechazar lote a retrabajo
+    trigger: CALIDAD_RECHAZO
+    duracion_nominal: 5
+  - id: t_reprocesar
+    nombre: Reprocesar lote en maquina
+    trigger: REPROCESAR
+    duracion_nominal: 20
+
+arcos:
+  - de: p_orden_liberada
+    a: t_iniciar_fabricacion
+    peso: 1
+  - de: p_materia_prima
+    a: t_iniciar_fabricacion
+    peso: 1
+  - de: p_maquina_libre
+    a: t_iniciar_fabricacion
+    peso: 1
+  - de: t_iniciar_fabricacion
+    a: p_en_inspeccion
+    peso: 1
+
+  - de: p_en_inspeccion
+    a: t_aprobar_calidad
+    peso: 1
+  - de: t_aprobar_calidad
+    a: p_almacen_pt
+    peso: 1
+  - de: t_aprobar_calidad
+    a: p_maquina_libre
+    peso: 1
+
+  - de: p_en_inspeccion
+    a: t_rechazar_calidad
+    peso: 1
+  - de: t_rechazar_calidad
+    a: p_retrabajo
+    peso: 1
+
+  - de: p_retrabajo
+    a: t_reprocesar
+    peso: 1
+  - de: p_maquina_libre
+    a: t_reprocesar
+    peso: 1
+  - de: t_reprocesar
+    a: p_en_inspeccion
+    peso: 1

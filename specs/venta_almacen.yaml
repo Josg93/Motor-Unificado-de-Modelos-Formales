@@ -1,0 +1,90 @@
+tipo: petri
+proceso: Venta_Y_Despacho_Almacen
+version: "1.0"
+descripcion: Cotizacion de cliente, verificacion de stock en almacen, reserva/fabricacion y despacho.
+
+lugares:
+  - id: p_solicitud
+    nombre: Solicitud de cotizacion recibida
+    tipo: proceso
+    tokens_iniciales: 1
+  - id: p_stock_disponible
+    nombre: Unidades disponibles en almacen
+    tipo: recurso
+    tokens_iniciales: 1
+  - id: p_cotizado
+    nombre: Cotizacion aprobada por cliente
+    tipo: proceso
+    tokens_iniciales: 0
+  - id: p_sin_stock
+    nombre: Falta de existencias detectada
+    tipo: proceso
+    tokens_iniciales: 0
+  - id: p_producido
+    nombre: Lote fabricado y en almacen
+    tipo: proceso
+    tokens_iniciales: 0
+  - id: p_despachado
+    nombre: Producto despachado al cliente
+    tipo: sumidero
+    tokens_iniciales: 0
+
+transiciones:
+  - id: t_cotizar_con_stock
+    nombre: Cotizar y reservar stock
+    trigger: COTIZAR_STOCK
+    duracion_nominal: 10
+  - id: t_cotizar_sin_stock
+    nombre: Cotizar con plazo de produccion
+    trigger: COTIZAR_PRODUCCION
+    duracion_nominal: 15
+  - id: t_fabricar_lote
+    nombre: Fabricar articulos faltantes
+    trigger: FIN_FABRICACION
+    duracion_nominal: 40
+  - id: t_despachar_directo
+    nombre: Despachar desde stock reservado
+    trigger: DESPACHAR
+    duracion_nominal: 12
+  - id: t_despachar_producido
+    nombre: Despachar lote fabricado
+    trigger: DESPACHAR
+    duracion_nominal: 12
+
+arcos:
+  - de: p_solicitud
+    a: t_cotizar_con_stock
+    peso: 1
+  - de: p_stock_disponible
+    a: t_cotizar_con_stock
+    peso: 1
+  - de: t_cotizar_con_stock
+    a: p_cotizado
+    peso: 1
+
+  - de: p_solicitud
+    a: t_cotizar_sin_stock
+    peso: 1
+  - de: t_cotizar_sin_stock
+    a: p_sin_stock
+    peso: 1
+  - de: p_sin_stock
+    a: t_fabricar_lote
+    peso: 1
+  - de: t_fabricar_lote
+    a: p_producido
+    peso: 1
+
+  - de: p_cotizado
+    a: t_despachar_directo
+    peso: 1
+  - de: t_despachar_directo
+    a: p_despachado
+    peso: 1
+
+  - de: p_producido
+    a: t_despachar_producido
+    peso: 1
+  - de: t_despachar_producido
+    a: p_despachado
+    peso: 1

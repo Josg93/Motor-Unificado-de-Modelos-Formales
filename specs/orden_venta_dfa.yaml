@@ -1,0 +1,29 @@
+tipo: dfa
+recurso: Orden_De_Venta
+estado_inicial: RECIBIDA
+
+estados_finales:
+  exito:
+    - DESPACHADA
+  falla:
+    - CANCELADA
+
+eventos:
+  - id: VALIDAR_CREDITO
+  - id: RECHAZAR_CREDITO
+  - id: CONFIRMAR_ENTREGA
+  - id: CANCELAR_PEDIDO
+
+transiciones:
+  - de: RECIBIDA
+    evento: VALIDAR_CREDITO
+    a: EN_PREPARACION
+  - de: RECIBIDA
+    evento: RECHAZAR_CREDITO
+    a: CANCELADA
+  - de: EN_PREPARACION
+    evento: CONFIRMAR_ENTREGA
+    a: DESPACHADA
+  - de: EN_PREPARACION
+    evento: CANCELAR_PEDIDO
+    a: CANCELADA
